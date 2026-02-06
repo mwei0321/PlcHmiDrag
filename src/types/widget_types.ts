@@ -1,4 +1,3 @@
-
 // 组件类型枚举
 export enum WidgetType {
     INPUT = 'InputWidget',
@@ -14,29 +13,13 @@ interface WidgetSchema {
     type: WidgetType     // 组件类型
     widget: string // 组件名称
     value?: any            // 组件值
+    tag?: string
     addr?: string
+    data_type?: string // 数据类型
     style: string
+    top: number          // 位置信息
+    left: number         // 位置信息
+    customProps?: Record<string, any>; // 自定义属性
 }
 
-// 序列化样式
-function serializeStyles(styles: Record<string, string>): string {
-    const cssProperties: string[] = [];
-
-    // 特殊处理 position，因为 Widget 通常需要绝对定位
-    cssProperties.push('position: absolute');
-
-    for (const [key, value] of Object.entries(styles)) {
-        if (value === undefined || value === null || value === '') continue;
-
-        // 转换 camelCase 到 kebab-case
-        const cssKey = key.replace(/([a-z])([A-Z])/g, '$1-$2').toLowerCase();
-        cssProperties.push(`${cssKey}: ${value}`);
-    }
-
-    return cssProperties.join('; ');
-}
-
-
-export { serializeStyles }
 export type { WidgetSchema }
-

@@ -5,8 +5,15 @@
             <p class="pool-description">拖拽组件到画布</p>
         </div>
 
-        <div class="component-list">
-            <div v-for="widget in widgetTemplates" :key="widget.type" class="component-item" :data-type="widget.type" draggable="true" @dragstart="handleDragStart($event, widget.type)">
+        <div class="component-grid">
+            <div 
+                v-for="widget in widgetTemplates" 
+                :key="widget.type" 
+                class="component-card" 
+                :data-type="widget.type" 
+                draggable="true" 
+                @dragstart="handleDragStart($event, widget.type)"
+            >
                 <div class="component-icon">
                     <span class="icon">{{ widget.icon }}</span>
                 </div>
@@ -103,54 +110,81 @@ const handleDragEnd = (event: DragEvent) => {
     font-size: 14px;
 }
 
-.component-list {
+.component-grid {
     flex: 1;
     overflow-y: auto;
     padding: 12px;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
 }
 
-.component-item {
+.component-card {
     display: flex;
+    flex-direction: column;
     align-items: center;
-    padding: 12px;
-    margin-bottom: 8px;
+    justify-content: center; /* 内容居中 */
+    padding: 8px 6px; /* 进一步减小内边距 */
     background-color: #ffffff;
     border: 1px solid #e0e0e0;
-    border-radius: 6px;
+    border-radius: 4px; /* 稍微减小圆角 */
     cursor: move;
     transition: all 0.2s ease;
     user-select: none;
+    text-align: center;
+    aspect-ratio: 1; /* 使组件项成为正方形 */
+    max-width: 100%; /* 确保不超出容器 */
+    min-height: 60px; /* 进一步减小最小高度 */
+    min-width: 60px; /* 进一步减小最小宽度 */
+    height: auto; /* 让高度自适应 */
+    font-size: 12px; /* 减小字体尺寸 */
 }
 
-.component-item:hover {
+.component-card .component-icon {
+    margin-bottom: 4px; /* 减小组件图标与文字的间距 */
+    font-size: 16px; /* 减小图标尺寸 */
+}
+
+.component-card .component-name {
+    font-size: 11px; /* 减小名称字体 */
+    margin-bottom: 1px;
+}
+
+.component-card .component-desc {
+    font-size: 10px; /* 减小描述字体 */
+}
+
+.component-card:hover {
     border-color: #3b82f6;
-    box-shadow: 0 2px 8px rgba(59, 130, 246, 0.1);
-    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(59, 130, 246, 0.15);
+    transform: translateY(-2px);
 }
 
-.component-item.dragging {
+.component-card.dragging {
     opacity: 0.5;
     border-color: #3b82f6;
     background-color: rgba(59, 130, 246, 0.05);
 }
 
 .component-icon {
-    margin-right: 12px;
-    font-size: 20px;
+    margin-bottom: 8px;
+    font-size: 24px;
 }
 
 .component-info {
-    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
 }
 
 .component-name {
     font-weight: 500;
     color: #333;
+    margin-bottom: 2px;
 }
 
 .component-desc {
     font-size: 12px;
     color: #666;
-    margin-top: 2px;
 }
 </style>

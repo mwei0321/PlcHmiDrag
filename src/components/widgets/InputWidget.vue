@@ -1,5 +1,5 @@
 <template>
-    <el-input class="input-with-select" :="dataW.value" :style="widget.style"></el-input>
+    <el-input class="widget-input" :="dataW.value" :style="widget.style"></el-input>
 </template>
 
 <script lang="ts" setup name="InputWidget">
@@ -17,4 +17,8 @@ const { widget } = toRefs(props);
 
 </script>
 
-<style scoped></style>
+<style scoped>
+.widget-input {
+    max-width: 120px;
+}
+</style>

@@ -1,16 +1,23 @@
 import type { WidgetSchema } from '@/types/widget_types';
 import { WidgetType } from '@/types/widget_types';
 import { generateId } from '@/utils/id_generate';
+import { serializeStyles } from '@/utils/style';
 import { defineStore } from 'pinia';
 
 export const useEditorStore = defineStore('editor', {
     state: () => ({
         widgets: [] as WidgetSchema[],
         selectedWidgetId: null as string | null,
-        canvasScale: 1
+        canvasScale: 1,
+        isDragging: false  // 添加拖拽状态
     }),
 
     actions: {
+        // 设置拖拽状态
+        setDragging(dragging: boolean) {
+            this.isDragging = dragging;
+        },
+
         // 创建新组件
         createWidget(type: WidgetType): WidgetSchema {
             const widget: WidgetSchema = {
@@ -19,6 +26,11 @@ export const useEditorStore = defineStore('editor', {
                 widget: type as WidgetType,
                 title: "",
                 style: "",
+                tag: "m",
+                addr: "0",
+                top: 0,
+                left: 0,
+                data_type: "float",
             }
             this.widgets.push(widget)
 
@@ -43,7 +55,15 @@ export const useEditorStore = defineStore('editor', {
                 Object.assign(widget, updates)
             }
         },
-
+        // 更新样式并序列化为字符串
+        updateStyle(styles: Record<string, string>) {
+            if (this.selectedWidgetId) {
+                const widget = this.findWidgetById(this.selectedWidgetId);
+                if (widget) {
+                    this.updateWidget(this.selectedWidgetId, { style: serializeStyles(styles) })
+                }
+            }
+        }
     },
 
     getters: {
