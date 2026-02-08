@@ -18,36 +18,36 @@
             <div class="property-row">
                 <div class="property-item">
                     <label>组件名称:</label>
-                    <input type="text" v-model="currentWidget.title" class="property-input w80" />
+                    <input type="text" v-model="currentWidgetTitle" class="property-input w80" />
                 </div>
                 <div class="property-item">
                     <label>组件值:</label>
-                    <input type="text" v-model="currentWidget.value" class="property-input w80" />
+                    <input type="text" v-model="currentWidgetValue" class="property-input w80" />
                 </div>
             </div>
             <h3>通信配置</h3>
             <div class="property-row">
                 <div class="property-item">
                     <label>操作类型:</label>
-                    <el-select v-model="currentWidget.tag" class="w80">
+                    <el-select v-model="currentWidgetTag" class="w80">
                         <el-option label="数据" value="m"></el-option>
                         <el-option label="线圈" value="c"></el-option>
                     </el-select>
                 </div>
                 <div class="property-item">
                     <label>通信地址:</label>
-                    <input type="number" v-model="currentWidget.addr" class="property-input w80" style="height: 20px;" />
+                    <input type="number" v-model.number="currentWidgetAddr" class="property-input w80" style="height: 20px;" />
                 </div>
                 <div class="property-item">
                     <label>数据类型:</label>
-                    <el-select v-model="currentWidget.data_type" class="w100">
+                    <el-select v-model="currentWidgetDataType" class="w100">
                         <el-option v-for="item in dataType" :value="item">{{ item }}</el-option>
                     </el-select>
                 </div>
             </div>
             <div>
                 <h3>选择配置</h3>
-                <div v-if="currentWidget?.type === 'ButtonWidget'" class="button-function-config">
+                <div v-if="currentWidgetType === 'ButtonWidget'" class="button-function-config">
                     <div class="property-row">
                         <div class="property-select">
                             <label>功能选择:</label>
@@ -77,7 +77,7 @@
                         </div>
                     </div>
                 </div>
-                <div v-else-if="currentWidget?.type === 'SelectWidget'" class="select-options-config">
+                <div v-else-if="currentWidgetType === 'SelectWidget'" class="select-options-config">
                     <div class="property-row option-header">
                         <div class="property-select w100">
                             <label>标签:</label>
@@ -109,21 +109,21 @@
             <div class="property-row">
                 <div class="property-item">
                     <label>X坐标:</label>
-                    <input type="number" @blur="updateStyle" v-model="styles.left" class="property-input w80" />
+                    <input type="number" @blur="updateStyle" v-model.number="styles.left" class="property-input w80" />
                 </div>
                 <div class="property-item">
                     <label>Y坐标:</label>
-                    <input type="number" @blur="updateStyle" v-model="styles.top" class="property-input w80" />
+                    <input type="number" @blur="updateStyle" v-model.number="styles.top" class="property-input w80" />
                 </div>
             </div>
             <div class="property-row">
                 <div class="property-item">
                     <label>宽度:</label>
-                    <input type="number" @blur="updateStyle" v-model="styles.width" class="property-input w80" />
+                    <input type="number" @blur="updateStyle" v-model.number="styles.width" class="property-input w80" />
                 </div>
                 <div class="property-item">
                     <label>高度:</label>
-                    <input type="number" @blur="updateStyle" v-model="styles.height" class="property-input w80" />
+                    <input type="number" @blur="updateStyle" v-model.number="styles.height" class="property-input w80" />
                 </div>
             </div>
             <div class="property-row">
@@ -146,21 +146,25 @@
 
 <script setup lang="ts">
 import { useEditorStore } from '@/stores/editor';
+import type { WidgetSchema } from '@/types/widget_types';
 import { WidgetType } from '@/types/widget_types';
 import { computed, nextTick, onUnmounted, ref, watch } from 'vue';
 
 const editorStore = useEditorStore()
-const styles = ref<Record<string, string>>({
-    'top': '0',
-    'left': '0',
-    'width': '120',
-    'height': '40',
-    'backgroundColor': '#ffffff',
-    'fontSize': '14',
-    'color': '#333333',
-    'tag': 'm',
-    'addr': '0',
-    'data_type': 'float',
+const styles = ref({
+    top: 0,
+    left: 0,
+    width: 100,
+    height: 30,
+    zIndex: 1,
+    color: '#333',
+    backgroundColor: '#fff',
+    border: '1px solid #ccc',
+    borderRadius: '4px',
+    fontSize: 14,
+    textAlign: 'center',
+    padding: '5px 10px',
+    margin: '5px'
 })
 const dataType = [
     'int',
@@ -171,7 +175,7 @@ const dataType = [
 ]
 
 // Select选项
-const selectOptions = ref<any[]>([]);
+const selectOptions = ref<Array<{ label: string; value: string }>>([]);
 
 // 按钮功能选择相关
 const buttonFunction = ref('jump');
@@ -182,10 +186,23 @@ const toggleVariable = ref('');
 let debounceTimer: ReturnType<typeof setTimeout> | null = null;
 
 // 从组件更新样式
-const updateStylesFromWidget = (widget: any) => {
+const updateStylesFromWidget = (widget: WidgetSchema) => {
     // 更新样式对象，优先使用组件的位置属性
-    styles.value.left = widget.left;
-    styles.value.top = widget.top;
+    if(widget.styles) {
+        styles.value.left = widget.styles.left || 0;
+        styles.value.top = widget.styles.top || 0;
+        styles.value.width = widget.styles.width || 100;
+        styles.value.height = widget.styles.height || 30;
+        styles.value.zIndex = widget.styles.zIndex || 1;
+        styles.value.color = widget.styles.color || '#333';
+        styles.value.backgroundColor = widget.styles.backgroundColor || '#fff';
+        styles.value.border = widget.styles.border || '1px solid #ccc';
+        styles.value.borderRadius = widget.styles.borderRadius || '4px';
+        styles.value.fontSize = widget.styles.fontSize || 14;
+        styles.value.textAlign = widget.styles.textAlign || 'center';
+        styles.value.padding = widget.styles.padding || '5px 10px';
+        styles.value.margin = widget.styles.margin || '5px';
+    }
 };
 
 // 防抖更新按钮功能的函数
@@ -217,66 +234,156 @@ const currentWidget = computed(() => {
     return editorStore.findWidgetById(editorStore.selectedWidgetId);
 })
 
+// 新增计算属性用于处理嵌套对象的双向绑定
+const currentWidgetTitle = computed({
+    get() {
+        return currentWidget.value?.Base?.title || ''
+    },
+    set(value) {
+        if (currentWidget.value && currentWidget.value.Base) {
+            currentWidget.value.Base.title = value
+            // 更新到store
+            editorStore.updateWidget(editorStore.selectedWidgetId!, { Base: currentWidget.value.Base })
+        }
+    }
+})
+
+const currentWidgetValue = computed({
+    get() {
+        return currentWidget.value?.Base?.value || ''
+    },
+    set(value) {
+        if (currentWidget.value && currentWidget.value.Base) {
+            currentWidget.value.Base.value = value
+            // 更新到store
+            editorStore.updateWidget(editorStore.selectedWidgetId!, { Base: currentWidget.value.Base })
+        }
+    }
+})
+
+const currentWidgetTag = computed({
+    get() {
+        return currentWidget.value?.plcAddr?.tag || ''
+    },
+    set(value) {
+        if (currentWidget.value && currentWidget.value.plcAddr) {
+            currentWidget.value.plcAddr.tag = value
+            // 更新到store
+            editorStore.updateWidget(editorStore.selectedWidgetId!, { plcAddr: currentWidget.value.plcAddr })
+        }
+    }
+})
+
+const currentWidgetAddr = computed({
+    get() {
+        return currentWidget.value?.plcAddr?.addr || 0
+    },
+    set(value) {
+        if (currentWidget.value && currentWidget.value.plcAddr) {
+            currentWidget.value.plcAddr.addr = value.toString()
+            // 更新到store
+            editorStore.updateWidget(editorStore.selectedWidgetId!, { plcAddr: currentWidget.value.plcAddr })
+        }
+    }
+})
+
+const currentWidgetDataType = computed({
+    get() {
+        return currentWidget.value?.plcAddr?.dataType || ''
+    },
+    set(value) {
+        if (currentWidget.value && currentWidget.value.plcAddr) {
+            currentWidget.value.plcAddr.dataType = value
+            // 更新到store
+            editorStore.updateWidget(editorStore.selectedWidgetId!, { plcAddr: currentWidget.value.plcAddr })
+        }
+    }
+})
+
+const currentWidgetType = computed(() => {
+    return currentWidget.value?.Base?.type || ''
+})
+
+// 重置所有值的函数
+const resetAllValues = () => {
+    // 重置样式
+    styles.value = {
+        top: 0,
+        left: 0,
+        width: 100,
+        height: 30,
+        zIndex: 1,
+        color: '#333',
+        backgroundColor: '#fff',
+        border: '1px solid #ccc',
+        borderRadius: '4px',
+        fontSize: 14,
+        textAlign: 'center',
+        padding: '5px 10px',
+        margin: '5px'
+    };
+    
+    // 重置选择框选项
+    selectOptions.value = [];
+    
+    // 重置按钮功能
+    buttonFunction.value = 'jump';
+    jumpPage.value = '';
+    toggleVariable.value = '';
+};
+
 // 监听当前组件的变化
 watch(
     () => currentWidget.value,
     (newVal) => {
-        if (newVal && newVal.type === WidgetType.SELECT) {
-            // 如果组件有预设的customProps中的options，则使用它们，否则使用默认选项
-            if (newVal.customProps && newVal.customProps.options) {
-                selectOptions.value = [...newVal.customProps.options];
+        // 每次切换组件时，更新样式值以匹配当前选中组件的样式
+        if (newVal) {
+            // 更新样式对象，使用当前组件的样式值
+            if(newVal.styles) {
+                styles.value.left = newVal.styles.left ?? 0;
+                styles.value.top = newVal.styles.top ?? 0;
+                styles.value.width = newVal.styles.width ?? 100;
+                styles.value.height = newVal.styles.height ?? 30;
+                styles.value.zIndex = newVal.styles.zIndex ?? 1;
+                styles.value.color = newVal.styles.color ?? '#333';
+                styles.value.backgroundColor = newVal.styles.backgroundColor ?? '#fff';
+                styles.value.border = newVal.styles.border ?? '1px solid #ccc';
+                styles.value.borderRadius = newVal.styles.borderRadius ?? '4px';
+                styles.value.fontSize = newVal.styles.fontSize ?? 14;
+                styles.value.textAlign = newVal.styles.textAlign ?? 'center';
+                styles.value.padding = newVal.styles.padding ?? '5px 10px';
+                styles.value.margin = newVal.styles.margin ?? '5px';
+            }
+            
+            if (newVal && newVal.Base.type === WidgetType.SELECT) {
+                // 如果组件有预设的customProps中的options，则使用它们，否则使用默认选项
+                if (newVal.customProps && newVal.customProps.options) {
+                    selectOptions.value = [...(newVal.customProps.options as Array<{label: string, value: string}>)] as any;
+                } else {
+                    // 默认选项
+                    selectOptions.value = [{ label: '选项1', value: '1' }];
+                }
             } else {
-                // 默认选项
-                selectOptions.value = [{ label: '选项1', value: '1' }];
+                // 如果不是Select组件，清空选项
+                selectOptions.value = [];
+            }
+
+            // 如果是按钮组件，加载按钮功能配置
+            if (newVal && newVal.Base.type === WidgetType.BUTTON) {
+                if (newVal.customProps && newVal.customProps.buttonAction) {
+                    buttonFunction.value = (newVal.customProps.buttonAction as any)?.function || 'jump';
+                    jumpPage.value = (newVal.customProps.buttonAction as any)?.jumpPage || '';
+                    toggleVariable.value = (newVal.customProps.buttonAction as any)?.toggleVariable || '';
+                } else {
+                    // 默认设置
+                    buttonFunction.value = 'jump';
+                    jumpPage.value = '';
+                    toggleVariable.value = '';
+                }
             }
         } else {
-            // 如果不是Select组件，清空选项
-            selectOptions.value = [];
-        }
-
-        // 如果是按钮组件，加载按钮功能配置
-        if (newVal && newVal.type === WidgetType.BUTTON) {
-            if (newVal.customProps && newVal.customProps.buttonAction) {
-                // 暂停监听，避免触发更新
-                const unwatchButtonFunction = watch(
-                    () => buttonFunction.value,
-                    () => {
-                        debouncedUpdateButtonAction();
-                    }
-                );
-
-                const unwatchJumpPage = watch(
-                    () => jumpPage.value,
-                    () => {
-                        debouncedUpdateButtonAction();
-                    }
-                );
-
-                const unwatchToggleVariable = watch(
-                    () => toggleVariable.value,
-                    () => {
-                        debouncedUpdateButtonAction();
-                    }
-                );
-
-                buttonFunction.value = newVal.customProps.buttonAction.function || 'jump';
-                jumpPage.value = newVal.customProps.buttonAction.jumpPage || '';
-                toggleVariable.value = newVal.customProps.buttonAction.toggleVariable || '';
-
-                // 重新开启监听
-                unwatchButtonFunction();
-                unwatchJumpPage();
-                unwatchToggleVariable();
-            } else {
-                // 默认设置
-                buttonFunction.value = 'jump';
-                jumpPage.value = '';
-                toggleVariable.value = '';
-            }
-        }
-
-        if (editorStore.selectedWidgetId) {
-            updateStylesFromWidget(currentWidget.value);
+            // 如果没有选中组件，重置所有值
+            resetAllValues();
         }
     },
     { immediate: true }
@@ -309,7 +416,7 @@ watch(
 
 // 监听当前组件的位置变化，确保PropertyPanel中的坐标始终是最新的
 watch(
-    () => currentWidget.value?.left,
+    () => currentWidget.value?.styles?.left,
     () => {
         if (currentWidget.value && editorStore.selectedWidgetId) {
             updateStylesFromWidget(currentWidget.value);
@@ -317,7 +424,7 @@ watch(
     }
 );
 watch(
-    () => currentWidget.value?.top,
+    () => currentWidget.value?.styles?.top,
     () => {
         if (currentWidget.value && editorStore.selectedWidgetId) {
             updateStylesFromWidget(currentWidget.value);
@@ -341,14 +448,18 @@ watch(
 
 // 更新样式
 const updateStyle = () => {
-    if (editorStore.selectedWidgetId) {
-        editorStore.updateWidget(editorStore.selectedWidgetId, {
-            left: Number(styles.value.left),
-            top: Number(styles.value.top),
+    // 确保只有在当前组件仍然是选中组件时才更新
+    if (editorStore.selectedWidgetId && currentWidget.value && currentWidget.value.id === editorStore.selectedWidgetId) {
+        // 更新当前组件的样式
+        const updatedStyles = {
+            ...currentWidget.value.styles,
+            ...styles.value
+        };
+        
+        editorStore.updateWidget(editorStore.selectedWidgetId, { 
+            styles: updatedStyles
         });
     }
-    // 更新组件的位置属性
-    editorStore.updateStyle(styles.value);
 };
 
 // 添加选项
@@ -382,7 +493,9 @@ const removeOption = (index: number) => {
 // 更新选项标签
 const updateOptionLabel = (index: number, event: Event) => {
     const target = event.target as HTMLInputElement;
-    selectOptions.value[index].label = target.value;
+    if(selectOptions.value[index]) {
+        selectOptions.value[index].label = target.value;
+    }
 
     // 更新到组件
     updateSelectOptions();
@@ -391,7 +504,9 @@ const updateOptionLabel = (index: number, event: Event) => {
 // 更新选项值
 const updateOptionValue = (index: number, event: Event) => {
     const target = event.target as HTMLInputElement;
-    selectOptions.value[index].value = target.value;
+    if(selectOptions.value[index]) {
+        selectOptions.value[index].value = target.value;
+    }
 
     // 更新到组件
     updateSelectOptions();
@@ -399,7 +514,7 @@ const updateOptionValue = (index: number, event: Event) => {
 
 // 更新Select组件的选项
 const updateSelectOptions = async () => {
-    if (editorStore.selectedWidgetId && currentWidget.value?.type === WidgetType.SELECT) {
+    if (editorStore.selectedWidgetId && currentWidget.value?.Base.type === WidgetType.SELECT) {
         await nextTick(); // 等待DOM更新完成
 
         // 更新组件的customProps
@@ -413,7 +528,7 @@ const updateSelectOptions = async () => {
 
 // 更新按钮功能配置
 const updateButtonAction = async () => {
-    if (editorStore.selectedWidgetId && currentWidget.value?.type === WidgetType.BUTTON) {
+    if (editorStore.selectedWidgetId && currentWidget.value?.Base.type === WidgetType.BUTTON) {
         await nextTick(); // 等待DOM更新完成
 
         // 更新组件的customProps

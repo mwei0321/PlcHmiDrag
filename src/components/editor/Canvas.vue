@@ -19,11 +19,10 @@
 
             <!-- 组件渲染区域，使用WidgetRenderer渲染真实组件 -->
             <div v-else class="widgets-container" id="widgets-container">
-                <component v-for="widget in editorStore.widgets" :key="widget.id" :is="getComponent(widget.type)" :widget="widget" 
+                <component v-for="widget in editorStore.widgets" :key="widget.id" :is="getComponent(widget.Base.type)" :widget="widget" 
                     :style="{
-                        position: 'absolute',
-                        left: (widget.left || 0) + 'px',
-                        top: (widget.top || 0) + 'px',
+                        left: (widget.styles?.left || 0) + 'px',
+                        top: (widget.styles?.top || 0) + 'px',
                     }"
                     @mousedown="(event: MouseEvent) => startWidgetDrag(widget, event)" @click.stop="selectWidget(widget.id)">
                 </component>
@@ -40,9 +39,10 @@ import InputWidget from '@/components/widgets/InputWidget.vue';
 import SelectWidget from '@/components/widgets/SelectWidget.vue';
 import { useEditorStore } from '@/stores/editor';
 import type { CreateCodeReq } from "@/types/auto_code";
+import type { WidgetSchema } from '@/types/widget_types';
 import { WidgetType } from '@/types/widget_types';
 import { parseStyleString, serializeStyles } from '@/utils/style';
-import { computed, defineAsyncComponent, ref } from 'vue';
+import { computed, defineAsyncComponent, ref, type DefineComponent } from 'vue';
 
 const selectedWidgetId = computed(() => editorStore.selectedWidgetId)
 const editorStore = useEditorStore()
@@ -56,10 +56,10 @@ let dragStartX = 0;
 let dragStartY = 0;
 let originalLeft = 0;
 let originalTop = 0;
-let currentDragWidget: any = null;
+let currentDragWidget: WidgetSchema | null = null;
 
 // 组件映射对象 - 同步注册基础组件，异步加载复杂组件
-const componentMap: Record<string, any> = {
+const componentMap: Record<WidgetType, typeof InputWidget | typeof SelectWidget | typeof ButtonWidget | typeof ContainerWidget> = {
     [WidgetType.INPUT]: InputWidget,
     [WidgetType.SELECT]: SelectWidget,
     [WidgetType.BUTTON]: ButtonWidget,
@@ -69,8 +69,9 @@ const componentMap: Record<string, any> = {
 
 // 获取组件的方法
 const getComponent = (type: string) => {
-    if (componentMap[type]) {
-        return componentMap[type];
+    const widgetType = Object.values(WidgetType).find(t => t === type);
+    if (widgetType && componentMap[widgetType as WidgetType]) {
+        return componentMap[widgetType as WidgetType];
     }
     // 如果找不到对应的组件，则返回一个默认组件
     console.warn(`Component for type "${type}" not found`);
@@ -120,8 +121,11 @@ const handleDrop = (event: DragEvent) => {
                 const y = event.clientY - rect.top;
 
                 editorStore.updateWidget(newWidget.id, {
-                    left: Math.round(x),
-                    top: Math.round(y),
+                    styles: {
+                        ...newWidget.styles,
+                        left: Math.round(x),
+                        top: Math.round(y),
+                    }
                 });
 
                 // 自动选中新创建的组件
@@ -145,7 +149,7 @@ const clearId = () => {
 }
 
 // 处理组件拖拽移动开始
-const startWidgetDrag = (widget: any, event: MouseEvent) => {
+const startWidgetDrag = (widget: WidgetSchema, event: MouseEvent) => {
     if (!canvasRef.value) return;
 
     isDragging = true;
@@ -155,8 +159,8 @@ const startWidgetDrag = (widget: any, event: MouseEvent) => {
     editorStore.setDragging(true);
 
     // 保存原始位置
-    originalLeft = widget.left || 0;
-    originalTop = widget.top || 0;
+    originalLeft = widget.styles?.left || 0;
+    originalTop = widget.styles?.top || 0;
 
     // 获取鼠标相对于画布的坐标
     const canvasRect = canvasRef.value.getBoundingClientRect();
@@ -186,8 +190,8 @@ const handleWidgetDrag = (event: MouseEvent) => {
     const newTop = y - dragStartY;
 
     // 更新组件位置（仅更新对象，不更新store）
-    currentDragWidget.left = Math.round(newLeft);
-    currentDragWidget.top = Math.round(newTop);
+    currentDragWidget.styles!.left = Math.round(newLeft);
+    currentDragWidget.styles!.top = Math.round(newTop);
 
     // 直接更新DOM样式，使用transform触发硬件加速
     const widgetElements = canvasRef.value.querySelectorAll(`[data-widget-id="${currentDragWidget.id}"]`);
@@ -196,7 +200,7 @@ const handleWidgetDrag = (event: MouseEvent) => {
         // 添加拖拽样式类
         widgetElement.classList.add('dragging');
         // 使用transform替代left/top以获得更好的性能
-        widgetElement.style.transform = `translate(${currentDragWidget.left}px, ${currentDragWidget.top}px)`;
+        widgetElement.style.transform = `translate(${currentDragWidget.styles!.left}px, ${currentDragWidget.styles!.top}px)`;
         widgetElement.style.willChange = 'transform';
     }
 }
@@ -228,17 +232,27 @@ const stopWidgetDrag = () => {
 
     // 拖拽结束后才更新store
     if (!editorStore.selectedWidgetId) return;
-    let widget = editorStore.findWidgetById(editorStore.selectedWidgetId);
-    if (!widget) return;
+    const widget = editorStore.findWidgetById(editorStore.selectedWidgetId);
+    if (!widget || !widget.styles) return;
     
-    // 一次性更新组件位置和样式
-    let style = parseStyleString(widget.style);
-    style.left = widget.left + "px";
-    style.top = widget.top + "px";
+    // 一次性更新组件位置
     editorStore.updateWidget(editorStore.selectedWidgetId, {
-        left: widget.left,
-        top: widget.top,
-        style: serializeStyles(style)
+        styles: {
+            ...widget.styles,
+            left: widget.styles?.left || 0,
+            top: widget.styles?.top || 0
+        }
+    });
+}
+
+// 更新组件样式
+const updateComponentStyle = (widget: WidgetSchema) => {
+    if (!widget.styles) {
+        widget.styles = {};
+    }
+    
+    editorStore.updateWidget(widget.id, { 
+        styles: { ...widget.styles }
     });
 }
 

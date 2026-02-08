@@ -1,8 +1,37 @@
 import type { WidgetSchema } from '@/types/widget_types';
 import { WidgetType } from '@/types/widget_types';
 import { generateId } from '@/utils/id_generate';
-import { serializeStyles } from '@/utils/style';
 import { defineStore } from 'pinia';
+
+// 辅助函数：将样式对象转换为WidgetStyles
+function serializeStylesToObject(styles: Record<string, string>) {
+    const result: any = {};
+    for (const [key, value] of Object.entries(styles)) {
+        // 尝试将字符串值转换为数字（如果是数字的话）
+        const numValue = parseFloat(value);
+        if (!isNaN(numValue)) {
+            result[key] = numValue;
+        } else {
+            result[key] = value;
+        }
+    }
+    return result;
+}
+
+const styles = {
+    top: 0,
+    left: 0,
+    width: 100,
+    height: 40,
+    zIndex: 1,
+    color: '#000000',
+    backgroundColor: '#ffffff',
+    fontSize: 14,
+    border: 'none',
+    borderRadius: '5px',
+    textAlign: 'left',
+    padding: '0px',
+}
 
 export const useEditorStore = defineStore('editor', {
     state: () => ({
@@ -20,17 +49,28 @@ export const useEditorStore = defineStore('editor', {
 
         // 创建新组件
         createWidget(type: WidgetType): WidgetSchema {
+            if (type == WidgetType.BUTTON) {
+                styles.backgroundColor = "#4CAF50";
+                styles.border = "solid 1px #a5a5a5;"
+                styles.color = "#ffffff";
+            } else {
+                styles.backgroundColor = "#f2f2f2";
+                styles.border = "solid 1px #a5a5a5;"
+                styles.color = "#000000";
+            }
             const widget: WidgetSchema = {
                 id: generateId('widget'),
-                type,
-                widget: type as WidgetType,
-                title: "",
-                style: "",
-                tag: "m",
-                addr: "0",
-                top: 0,
-                left: 0,
-                data_type: "float",
+                Base: {
+                    title: "", // 组件标题
+                    type: type, // 组件类型
+                    widget: "", // 组件名称
+                },
+                styles: styles,
+                plcAddr: {
+                    tag: "",
+                    addr: "",
+                    dataType: ""
+                }
             }
             this.widgets.push(widget)
 
@@ -60,7 +100,7 @@ export const useEditorStore = defineStore('editor', {
             if (this.selectedWidgetId) {
                 const widget = this.findWidgetById(this.selectedWidgetId);
                 if (widget) {
-                    this.updateWidget(this.selectedWidgetId, { style: serializeStyles(styles) })
+                    this.updateWidget(this.selectedWidgetId, { styles: { ...widget.styles, ...serializeStylesToObject(styles) } })
                 }
             }
         }
