@@ -19,12 +19,10 @@
 
             <!-- 组件渲染区域，使用WidgetRenderer渲染真实组件 -->
             <div v-else class="widgets-container" id="widgets-container">
-                <component v-for="widget in editorStore.widgets" :key="widget.id" :is="getComponent(widget.Base.type)" :widget="widget" 
-                    :style="{
-                        left: (widget.styles?.left || 0) + 'px',
-                        top: (widget.styles?.top || 0) + 'px',
-                    }"
-                    @mousedown="(event: MouseEvent) => startWidgetDrag(widget, event)" @click.stop="selectWidget(widget.id)">
+                <component v-for="widget in editorStore.widgets" :key="widget.id" :is="getComponent(widget.Base.type)" :widget="widget" :style="{
+                    left: (widget.styles?.left || 0) + 'px',
+                    top: (widget.styles?.top || 0) + 'px',
+                }" @mousedown="(event: MouseEvent) => startWidgetDrag(widget, event)" @click.stop="selectWidget(widget.id)">
                 </component>
             </div>
         </div>
@@ -38,13 +36,10 @@ import ContainerWidget from '@/components/widgets/ContainerWidget.vue';
 import InputWidget from '@/components/widgets/InputWidget.vue';
 import SelectWidget from '@/components/widgets/SelectWidget.vue';
 import { useEditorStore } from '@/stores/editor';
-import type { CreateCodeReq } from "@/types/auto_code";
 import type { WidgetSchema } from '@/types/widget_types';
 import { WidgetType } from '@/types/widget_types';
-import { parseStyleString, serializeStyles } from '@/utils/style';
-import { computed, defineAsyncComponent, ref, type DefineComponent } from 'vue';
+import { computed, defineAsyncComponent, ref } from 'vue';
 
-const selectedWidgetId = computed(() => editorStore.selectedWidgetId)
 const editorStore = useEditorStore()
 const canvasRef = ref<HTMLElement>()
 const isDragOver = ref(false)
@@ -105,9 +100,7 @@ const handleDrop = (event: DragEvent) => {
         // 解析拖拽数据
         const data = event.dataTransfer?.getData('application/json')
         if (!data) return
-
         const dragData = JSON.parse(data)
-        console.log(dragData)
 
         // 只有创建操作才处理
         if (dragData.type === 'create' && dragData.widgetType) {
@@ -119,13 +112,16 @@ const handleDrop = (event: DragEvent) => {
                 const rect = canvasRef.value.getBoundingClientRect();
                 const x = event.clientX - rect.left;
                 const y = event.clientY - rect.top;
-
+                let styles = {
+                    ...newWidget.styles,
+                    left: Math.round(x),
+                    top: Math.round(y),
+                }
+                if (dragData.widgetType === WidgetType.CONTAINER) {
+                    styles = { ...styles, width: 300, height: 200 }
+                }
                 editorStore.updateWidget(newWidget.id, {
-                    styles: {
-                        ...newWidget.styles,
-                        left: Math.round(x),
-                        top: Math.round(y),
-                    }
+                    styles: styles
                 });
 
                 // 自动选中新创建的组件
@@ -192,17 +188,6 @@ const handleWidgetDrag = (event: MouseEvent) => {
     // 更新组件位置（仅更新对象，不更新store）
     currentDragWidget.styles!.left = Math.round(newLeft);
     currentDragWidget.styles!.top = Math.round(newTop);
-
-    // 直接更新DOM样式，使用transform触发硬件加速
-    const widgetElements = canvasRef.value.querySelectorAll(`[data-widget-id="${currentDragWidget.id}"]`);
-    if (widgetElements.length > 0) {
-        const widgetElement = widgetElements[0] as HTMLElement;
-        // 添加拖拽样式类
-        widgetElement.classList.add('dragging');
-        // 使用transform替代left/top以获得更好的性能
-        widgetElement.style.transform = `translate(${currentDragWidget.styles!.left}px, ${currentDragWidget.styles!.top}px)`;
-        widgetElement.style.willChange = 'transform';
-    }
 }
 
 // 停止组件拖拽移动
@@ -217,24 +202,11 @@ const stopWidgetDrag = () => {
     window.removeEventListener('mousemove', handleWidgetDrag);
     window.removeEventListener('mouseup', stopWidgetDrag);
 
-    // 恢复元素样式
-    if (canvasRef.value) {
-        const selectedWidget = editorStore.selectedWidget;
-        if (selectedWidget) {
-            const widgetElements = canvasRef.value.querySelectorAll(`[data-widget-id="${selectedWidget.id}"]`);
-            if (widgetElements.length > 0) {
-                const widgetElement = widgetElements[0] as HTMLElement;
-                widgetElement.style.transform = '';
-                widgetElement.style.willChange = '';
-            }
-        }
-    }
-
     // 拖拽结束后才更新store
     if (!editorStore.selectedWidgetId) return;
     const widget = editorStore.findWidgetById(editorStore.selectedWidgetId);
     if (!widget || !widget.styles) return;
-    
+
     // 一次性更新组件位置
     editorStore.updateWidget(editorStore.selectedWidgetId, {
         styles: {
@@ -245,28 +217,15 @@ const stopWidgetDrag = () => {
     });
 }
 
-// 更新组件样式
-const updateComponentStyle = (widget: WidgetSchema) => {
-    if (!widget.styles) {
-        widget.styles = {};
-    }
-    
-    editorStore.updateWidget(widget.id, { 
-        styles: { ...widget.styles }
-    });
-}
-
 // 生成代码
 function generateCode() {
     if (editorStore.selectedWidgetId) {
         if (editorStore.widgets.length > 0) {
-            let data: CreateCodeReq = {
-                layouts: editorStore.widgets,  // 将找到的组件放入数组中
-                fileName: 'Home'
-            }
-            createVue(data).then(() => {
+            createVue("Home", editorStore.widgets).then(() => {
                 console.log('生成代码成功')
-            })
+            }).catch(error => {
+                console.error('生成代码失败:', error)
+            });
         }
     }
 }
@@ -342,17 +301,19 @@ function generateCode() {
 }
 
 /* 为每个组件添加可拖拽样式 */
-.widgets-container > * {
+.widgets-container>* {
     cursor: move;
     position: absolute;
-    transition: none; /* 拖拽时禁用过渡效果 */
+    transition: none;
+    /* 拖拽时禁用过渡效果 */
 }
 
 /* 拖拽中样式优化 */
-.widgets-container > *.dragging,
-.widgets-container > *:active {
+.widgets-container>*.dragging,
+.widgets-container>*:active {
     will-change: transform;
-    z-index: 1000; /* 确保拖拽组件在顶层 */
+    z-index: 1000;
+    /* 确保拖拽组件在顶层 */
 }
 
 /* 空状态样式 */

@@ -5,14 +5,6 @@
       <el-container class="layout-body">
         <el-aside class="layout-aside" width="350px">
           <el-tabs type="border-card" class="aside-tabs">
-            <el-tab-pane label="页面列表">
-              <template #label>
-                <div class="tab-label">
-                  <span>📄 页面</span>
-                </div>
-              </template>
-              <PageList />
-            </el-tab-pane>
             <el-tab-pane label="组件库">
               <template #label>
                 <div class="tab-label">
@@ -20,6 +12,14 @@
                 </div>
               </template>
               <ComponentPool />
+            </el-tab-pane>
+            <el-tab-pane label="页面列表">
+              <template #label>
+                <div class="tab-label">
+                  <span>📄 页面</span>
+                </div>
+              </template>
+              <PageList />
             </el-tab-pane>
           </el-tabs>
         </el-aside>
@@ -37,8 +37,8 @@
 <script setup lang="ts">
 import Canvas from '@/components/editor/Canvas.vue';
 import ComponentPool from '@/components/editor/ComponentPool.vue';
-import PropertyPanel from '@/components/editor/PropertyPanel.vue';
 import PageList from '@/components/editor/PageList.vue';
+import PropertyPanel from '@/components/editor/PropertyPanel.vue';
 import { useEditorStore } from '@/stores/editor';
 import { useRouter } from 'vue-router';
 

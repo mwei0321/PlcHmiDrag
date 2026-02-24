@@ -1,8 +1,9 @@
-import type { WidgetSchema } from "@/types/widget_types";
+import type { CodeGreateDataReq } from "@/types/widget_types";
 
 interface CreateCodeReq {
-    layouts: WidgetSchema[],
+    layouts: CodeGreateDataReq[],
     fileName: string
 }
 
 export type { CreateCodeReq };
+

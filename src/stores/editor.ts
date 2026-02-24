@@ -51,11 +51,11 @@ export const useEditorStore = defineStore('editor', {
         createWidget(type: WidgetType): WidgetSchema {
             if (type == WidgetType.BUTTON) {
                 styles.backgroundColor = "#4CAF50";
-                styles.border = "solid 1px #a5a5a5;"
+                styles.border = "solid 1px #a5a5a5"
                 styles.color = "#ffffff";
             } else {
                 styles.backgroundColor = "#f2f2f2";
-                styles.border = "solid 1px #a5a5a5;"
+                styles.border = "solid 1px #a5a5a5"
                 styles.color = "#000000";
             }
             const widget: WidgetSchema = {
@@ -76,6 +76,21 @@ export const useEditorStore = defineStore('editor', {
 
             return widget
         },
+
+        // 删除组件
+        deleteWidget(id: string) {
+            // 从widgets数组中移除指定id的组件
+            const index = this.widgets.findIndex(w => w.id === id);
+            if (index !== -1) {
+                this.widgets.splice(index, 1);
+
+                // 如果删除的是当前选中的组件，则清除选中状态
+                if (this.selectedWidgetId === id) {
+                    this.selectedWidgetId = null;
+                }
+            }
+        },
+
         // 选择组件
         selectWidget(id: string | null) {
             this.selectedWidgetId = id

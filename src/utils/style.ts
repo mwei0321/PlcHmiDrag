@@ -1,6 +1,6 @@
 import type { WidgetStyles } from '@/types/widget_types';
 
-const px = ['height', 'width', 'top', 'left', 'right', 'bottom']
+const px = ['height', 'width', 'top', 'left', 'right', 'bottom', "font-size"]
 
 // 序列化样式
 function serializeStyles(styles: WidgetStyles): string {
@@ -81,3 +81,4 @@ function isValidStyleKey(key: string): key is keyof WidgetStyles {
 }
 
 export { parseStyleString, serializeStyles };
+

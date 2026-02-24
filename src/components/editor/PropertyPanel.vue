@@ -136,9 +136,15 @@
                     <input type="color" @blur="updateStyle" v-model="styles.color" class="property-color w80" />
                 </div>
             </div>
-            <div class="property-item">
-                <label>字体大小:</label>
-                <input type="text" @blur="updateStyle" v-model="styles.fontSize" class="property-input w80" />
+            <div class="property-row">
+                <div class="property-item">
+                    <label>字体大小:</label>
+                    <input type="number" @blur="updateStyle" v-model="styles.fontSize" class="property-input w80" />
+                </div>
+                <div class="property-item">
+                    <label>层级:</label>
+                    <input type="number" @blur="updateStyle" v-model="styles.zIndex" class="property-input w80" />
+                </div>
             </div>
         </div>
     </div>
@@ -188,7 +194,7 @@ let debounceTimer: ReturnType<typeof setTimeout> | null = null;
 // 从组件更新样式
 const updateStylesFromWidget = (widget: WidgetSchema) => {
     // 更新样式对象，优先使用组件的位置属性
-    if(widget.styles) {
+    if (widget.styles) {
         styles.value.left = widget.styles.left || 0;
         styles.value.top = widget.styles.top || 0;
         styles.value.width = widget.styles.width || 100;
@@ -322,10 +328,10 @@ const resetAllValues = () => {
         padding: '5px 10px',
         margin: '5px'
     };
-    
+
     // 重置选择框选项
     selectOptions.value = [];
-    
+
     // 重置按钮功能
     buttonFunction.value = 'jump';
     jumpPage.value = '';
@@ -339,7 +345,7 @@ watch(
         // 每次切换组件时，更新样式值以匹配当前选中组件的样式
         if (newVal) {
             // 更新样式对象，使用当前组件的样式值
-            if(newVal.styles) {
+            if (newVal.styles) {
                 styles.value.left = newVal.styles.left ?? 0;
                 styles.value.top = newVal.styles.top ?? 0;
                 styles.value.width = newVal.styles.width ?? 100;
@@ -354,11 +360,11 @@ watch(
                 styles.value.padding = newVal.styles.padding ?? '5px 10px';
                 styles.value.margin = newVal.styles.margin ?? '5px';
             }
-            
+
             if (newVal && newVal.Base.type === WidgetType.SELECT) {
                 // 如果组件有预设的customProps中的options，则使用它们，否则使用默认选项
                 if (newVal.customProps && newVal.customProps.options) {
-                    selectOptions.value = [...(newVal.customProps.options as Array<{label: string, value: string}>)] as any;
+                    selectOptions.value = [...(newVal.customProps.options as Array<{ label: string, value: string }>)] as any;
                 } else {
                     // 默认选项
                     selectOptions.value = [{ label: '选项1', value: '1' }];
@@ -455,8 +461,8 @@ const updateStyle = () => {
             ...currentWidget.value.styles,
             ...styles.value
         };
-        
-        editorStore.updateWidget(editorStore.selectedWidgetId, { 
+
+        editorStore.updateWidget(editorStore.selectedWidgetId, {
             styles: updatedStyles
         });
     }
@@ -493,7 +499,7 @@ const removeOption = (index: number) => {
 // 更新选项标签
 const updateOptionLabel = (index: number, event: Event) => {
     const target = event.target as HTMLInputElement;
-    if(selectOptions.value[index]) {
+    if (selectOptions.value[index]) {
         selectOptions.value[index].label = target.value;
     }
 
@@ -504,7 +510,7 @@ const updateOptionLabel = (index: number, event: Event) => {
 // 更新选项值
 const updateOptionValue = (index: number, event: Event) => {
     const target = event.target as HTMLInputElement;
-    if(selectOptions.value[index]) {
+    if (selectOptions.value[index]) {
         selectOptions.value[index].value = target.value;
     }
 

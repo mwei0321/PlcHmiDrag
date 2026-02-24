@@ -1,4 +1,5 @@
 import axios, { type AxiosInstance, type AxiosRequestConfig } from 'axios'
+import { ElMessage } from 'element-plus'
 import { get, merge } from 'lodash-es'
 
 const baseUrl = 'http://localhost:8000/api/'
@@ -22,16 +23,26 @@ function createService() {
     (error) => {
       // status 是 HTTP 状态码
       const status = get(error, 'response.status')
+      let message = ''
       switch (status) {
         case 400:
-          error.message = '请求错误'
-          break
-        case 401:
-          // Token 过期时
+          message = error.response?.data?.message || error.response?.data?.error || '请求错误(400)'
           break
         default:
-          break
+          // 如果有原始错误消息则使用，否则显示连接错误信息
+          if (error.message && error.message !== 'Network Error') {
+            message = error.message
+          } else if (status) {
+            message = `连接错误(${status})`
+          }
+        // 如果没有可显示的消息，则保持为空，不显示提示
       }
+      // 显示错误信息
+      ElMessage.error(message)
+      // if (message) {
+      //   ElMessage.error(message)
+      // }
+
       return Promise.reject(error)
     },
   )
@@ -45,7 +56,7 @@ function createRequest(service: AxiosInstance) {
       headers: {
         'Content-Type': 'application/json',
       },
-      timeout: 5000,
+      timeout: 3000,
       baseURL: baseUrl,
       data: {},
     }

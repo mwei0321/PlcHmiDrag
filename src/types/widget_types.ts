@@ -44,7 +44,17 @@ interface WidgetSchema {
     Base: WidgetBase
     plcAddr: PlcAddr // 通信地址
     styles: WidgetStyles
-    customProps?: Record<string, unknown> // 自定义属性，使用unknown而不是any
+    customProps?: Record<string, unknown>
 }
 
-export type { PlcAddr, WidgetSchema, WidgetStyles }
+// 创建代码接口请求参数
+interface CodeGreateDataReq {
+    id: string // 唯一标识
+    Base: WidgetBase
+    plcAddr: PlcAddr // 通信地址
+    styles: string
+    customProps?: Record<string, unknown>
+}
+
+export type { CodeGreateDataReq, PlcAddr, WidgetSchema, WidgetStyles }
+
