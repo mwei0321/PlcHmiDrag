@@ -17,7 +17,7 @@ const { widget } = toRefs(props);
 
 // 使用计算属性来处理选中值的双向绑定
 const selectValue = computed({
-    get: () => props.widget.Base.value || '',
+    get: () => props.widget.base.value || '',
     set: (value) => {
         console.log('Setting select value:', value);
         // 这里需要通过emit或其他方式更新值

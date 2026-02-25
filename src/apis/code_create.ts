@@ -7,7 +7,7 @@ export function createVue(fileName: string, data: WidgetSchema[]) {
     let layouts: CodeGreateDataReq[] = data.map(item => {
         return {
             id: item.id,
-            Base: item.Base,
+            Base: item.base,
             plcAddr: item.plcAddr,
             styles: serializeStyles(item.styles),
             customProps: item.customProps

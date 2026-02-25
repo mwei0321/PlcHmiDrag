@@ -19,7 +19,7 @@
 
             <!-- 组件渲染区域，使用WidgetRenderer渲染真实组件 -->
             <div v-else class="widgets-container" id="widgets-container">
-                <component v-for="widget in editorStore.widgets" :key="widget.id" :is="getComponent(widget.Base.type)" :widget="widget" :style="{
+                <component v-for="widget in editorStore.widgets" :key="widget.id" :is="getComponent(widget.base.type)" :widget="widget" :style="{
                     left: (widget.styles?.left || 0) + 'px',
                     top: (widget.styles?.top || 0) + 'px',
                 }" @mousedown="(event: MouseEvent) => startWidgetDrag(widget, event)" @click.stop="selectWidget(widget.id)">

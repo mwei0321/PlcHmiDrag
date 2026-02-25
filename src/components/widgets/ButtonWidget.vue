@@ -1,5 +1,5 @@
 <template>
-    <el-button type="primary" :style="widgetStyle" @click="handleClick" @mousedown.stop>
+    <el-button type="primary" :style="widgetStyle" @mousedown.stop>
         {{ buttonText }}
     </el-button>
 </template>
@@ -14,7 +14,7 @@ const props = defineProps<{
 }>();
 
 // 计算按钮文本
-const buttonText = computed(() => props.widget.Base?.title || '按钮');
+const buttonText = computed(() => props.widget.base?.title || '按钮');
 
 // 计算样式属性
 const widgetStyle = computed(() => {

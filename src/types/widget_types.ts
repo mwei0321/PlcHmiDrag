@@ -36,25 +36,42 @@ interface WidgetBase {
     type: WidgetType // 组件类型
     widget: string // 组件名称
     value?: string | number // 组件值，可以是字符串或数字
+    buildVar: string // 绑定变量名
 }
 
 // 组件基础接口
 interface WidgetSchema {
     id: string // 唯一标识
-    Base: WidgetBase
-    plcAddr: PlcAddr // 通信地址
+    base: WidgetBase
     styles: WidgetStyles
-    customProps?: Record<string, unknown>
+    customProps: CustomProps
+}
+
+// 按钮属性
+interface ButtonAttr {
+    funType: string
+    value: string | number
+}
+
+// 选择属性
+interface SelectAttr {
+    options: Array<{ label: string, value: string | number }>
+}
+
+
+// 扩展属性
+interface CustomProps {
+    button: ButtonAttr
+    select: SelectAttr
 }
 
 // 创建代码接口请求参数
 interface CodeGreateDataReq {
     id: string // 唯一标识
-    Base: WidgetBase
-    plcAddr: PlcAddr // 通信地址
+    base: WidgetBase
     styles: string
-    customProps?: Record<string, unknown>
+    customProps: CustomProps
 }
 
-export type { CodeGreateDataReq, PlcAddr, WidgetSchema, WidgetStyles }
+export type { ButtonAttr, CodeGreateDataReq, CustomProps, PlcAddr, SelectAttr, WidgetBase, WidgetSchema, WidgetStyles }
 

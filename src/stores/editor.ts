@@ -1,4 +1,4 @@
-import type { WidgetSchema } from '@/types/widget_types';
+import type { CustomProps, WidgetBase, WidgetSchema } from '@/types/widget_types';
 import { WidgetType } from '@/types/widget_types';
 import { generateId } from '@/utils/id_generate';
 import { defineStore } from 'pinia';
@@ -49,28 +49,39 @@ export const useEditorStore = defineStore('editor', {
 
         // 创建新组件
         createWidget(type: WidgetType): WidgetSchema {
+            let customProps: CustomProps = {
+                button: {
+                    funType: "jump",
+                    value: "",
+                },
+                select: {
+                    options: []
+                }
+            }
+            let base: WidgetBase = {
+                title: "", // 组件标题
+                type: type, // 组件类型
+                widget: "", // 组件名称
+                buildVar: "", // 绑定变量名
+            }
             if (type == WidgetType.BUTTON) {
-                styles.backgroundColor = "#4CAF50";
+                styles.backgroundColor = "#4CAF50"
                 styles.border = "solid 1px #a5a5a5"
                 styles.color = "#ffffff";
+                customProps.button = {
+                    funType: "jump",
+                    value: "",
+                }
             } else {
                 styles.backgroundColor = "#f2f2f2";
                 styles.border = "solid 1px #a5a5a5"
                 styles.color = "#000000";
             }
             const widget: WidgetSchema = {
-                id: generateId('widget'),
-                Base: {
-                    title: "", // 组件标题
-                    type: type, // 组件类型
-                    widget: "", // 组件名称
-                },
+                id: generateId(type.toLowerCase()),
+                base,
+                customProps,
                 styles: styles,
-                plcAddr: {
-                    tag: "",
-                    addr: "",
-                    dataType: ""
-                }
             }
             this.widgets.push(widget)
 

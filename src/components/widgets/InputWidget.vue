@@ -15,7 +15,7 @@ const { widget } = toRefs(props);
 
 // 创建一个计算属性来获取widget的值
 const inputValue = computed({
-    get: () => props.widget.Base.value || '',
+    get: () => props.widget.base.value || '',
     set: (value) => {
         // 这里需要通过某种方式更新widget的值，但由于props不可变，需要emit事件或者通过其他方式
         console.log('Setting value:', value);
@@ -47,6 +47,7 @@ const widgetStyle = computed(() => {
         margin: margin
     };
 });
+
 </script>
 
 <style scoped>
